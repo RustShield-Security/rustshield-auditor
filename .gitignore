@@ -1,0 +1,13 @@
+target/
+.DS_Store
+*.swp
+*.swo
+
+# Local captures and evidence can contain sensitive network data.
+*.pcap
+*.pcapng
+evidence/private/
+local-evidence/
+
+# Keep generated public demo output local unless deliberately reviewed.
+docs/evidence/generated/
