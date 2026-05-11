@@ -18,11 +18,28 @@ This public repository is intentionally scoped. It demonstrates the auditor work
 
 ## Safety Posture
 
-Default mode is passive and offline.
+Default mode is passive and offline. The auditor reads pre-captured PCAP/PCAPNG files and synthetic lab fixtures; it does not open network connections or touch live traffic by default.
 
-The auditor does not protect traffic inline. It observes, classifies, preserves evidence and proposes candidate policies for RustShield gateways.
+The `analyze-pcap` and `validate-fixtures` commands are read-only. The `capture-passive` command opens a local listen-only socket and requires an explicit `--i-understand-passive-capture` flag; it does not transmit, inject or modify traffic.
 
-It does not claim certification, complete security coverage, MAVLink authentication, or physical process understanding from traffic alone.
+**The auditor does not protect traffic inline.** It observes, classifies, preserves reproducible evidence and proposes candidate policies for RustShield gateways. Deploying a gateway is a separate step that requires operator authorization, hardware access and testing outside the scope of this tool.
+
+Protocol coverage is intentionally narrow. The Modbus TCP profile covers MBAP/PDU parsing without full TCP stream reassembly; it cannot safely infer register or coil semantics from traffic alone. The MAVLink profile covers v1/v2 framing and a subset of critical commands for ArduPilot Copter SITL; CRC validation and dialect-specific semantics are not implemented. Captures with packet loss, tunnels or unsupported link types will produce incomplete observations.
+
+MAVLink signing is reported as observed or not observed. Signing presence is not cryptographic proof of authenticated traffic in this MVP; the auditor does not verify signatures or key material.
+
+Findings in evidence packs are observations and inferences, not security certifications. Each finding includes explicit limitations. Results must be reviewed by an authorized operator with domain knowledge of the target network before drawing operational conclusions.
+
+## Not Claimed
+
+- No inline traffic protection: the auditor observes and reports; it does not block, filter or modify traffic.
+- No certification or formal assurance approval.
+- No complete OT protocol coverage: Modbus TCP profile is MVP-scope; Modbus RTU, DNP3, EtherNet/IP and other OT protocols are not handled.
+- No complete UAV protocol coverage: MAVLink profile covers a subset of ArduPilot Copter commands; PX4, other autopilots and custom dialects are not covered.
+- No MAVLink signing validation: signing presence is observed and reported, not cryptographically verified.
+- No physical process semantics: Modbus register and coil meaning cannot be inferred safely from traffic alone without operator-provided context.
+- No replacement for professional security audit, OT risk assessment or network segmentation.
+- No production or operational deployment readiness.
 
 ## Quick Start
 
